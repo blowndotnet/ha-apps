@@ -1,3 +1,3 @@
-Built from commit [144a9ea](https://github.com/blowndotnet/app-code-server/commit/144a9ea0f75b0cd9898cf830d7deb42a6cdaafd0).
+Built from commit [2599671](https://github.com/blowndotnet/app-code-server/commit/2599671cc7c1a7c600bd91656fc1617e64805412).
 
 [All recent changes](https://github.com/blowndotnet/app-code-server/commits/main)

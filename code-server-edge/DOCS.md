@@ -14,12 +14,18 @@ Coder or Microsoft.
 
 ## Installation
 
-**Note**: _This app is not available from an app repository yet. Instructions for
-adding one will follow with the first release._
+1. Click the button below to add the app repository to your Home Assistant
+   instance.
 
-Once the app is available in your Home Assistant instance:
+   [![Add the app repository to your Home Assistant instance.][repository-badge]][repository]
 
-1. Click the "Install" button to install the app.
+   Or, in the app store, choose "Repositories" from the menu and add
+   `https://github.com/blowndotnet/ha-apps`.
+
+1. Open "Coder VS code-server" in the app store and click the "Install" button.
+   The version marked "(edge)" is a development version, meant for testing. It
+   is a separate app, with its own user settings and extensions. Both open the
+   same Home Assistant configuration, including its workspace settings.
 1. Start the "Coder VS code-server" app.
 1. Check the logs of the "Coder VS code-server" app to see if everything went
    well.
@@ -266,6 +272,8 @@ SOFTWARE.
 [open-vsx]: https://open-vsx.org
 [reddit]: https://reddit.com/r/homeassistant
 [releases]: https://github.com/blowndotnet/app-code-server/releases
+[repository]: https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fblowndotnet%2Fha-apps
+[repository-badge]: https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg
 [semver]: https://semver.org/spec/v2.0.0
 [upstream]: https://github.com/hassio-addons/app-vscode
 [vscode-ha-config]: https://github.com/blowndotnet/vscode-ha-config

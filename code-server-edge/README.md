@@ -24,25 +24,19 @@ Coder or Microsoft.
 
 ## WARNING! THIS IS AN EDGE VERSION!
 
-This Home Assistant Apps repository contains edge builds of apps.
-Edge builds are based upon the latest development version.
+Edge versions are built from the latest development version of this app.
 
 - They may not work at all.
 - They might stop working at any time.
 - They could have a negative impact on your system.
 
-This repository was created for:
-
-- Anybody willing to test.
-- Anybody interested in trying out upcoming apps or app features.
-- Developers.
-
-If you are more interested in stable releases of this app:
-
-<https://github.com/blowndotnet/app-code-server>
+They are meant for developers, and for anybody willing to test upcoming
+features. Otherwise, install "Coder VS code-server" without "(edge)" in its
+name. It is a separate app, with its own user settings and extensions. Both open
+the same Home Assistant configuration, including its workspace settings.
 
 [maintenance-shield]: https://img.shields.io/maintenance/yes/2026.svg
 [project-stage-shield]: https://img.shields.io/badge/project%20stage-production%20ready-brightgreen.svg
-[release-shield]: https://img.shields.io/badge/version-144a9ea-blue.svg
-[release]: https://github.com/blowndotnet/app-code-server/tree/144a9ea
+[release-shield]: https://img.shields.io/badge/version-2599671-blue.svg
+[release]: https://github.com/blowndotnet/app-code-server/tree/2599671
 [screenshot]: https://github.com/blowndotnet/app-code-server/raw/main/images/screenshot.png
