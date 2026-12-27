@@ -77,17 +77,21 @@ jobs:
           # names the version, as the title could be behind on what was reviewed.
           # "gh pr list --json commits" asks for more than GitHub allows.
           # shellcheck disable=SC2016
-          closed="$(gh api graphql \
+          closed="$(gh api graphql --paginate \
             --raw-field owner="${GITHUB_REPOSITORY_OWNER}" \
             --raw-field repo="${GITHUB_REPOSITORY#*/}" \
             --raw-field branch="${BRANCH}" \
             --raw-field query='
-              query($owner: String!, $repo: String!, $branch: String!) {
+              query(
+                $owner: String!, $repo: String!, $branch: String!,
+                $endCursor: String
+              ) {
                 repository(owner: $owner, name: $repo) {
                   pullRequests(
                     headRefName: $branch, states: CLOSED, first: 100,
-                    orderBy: {field: CREATED_AT, direction: DESC}
+                    after: $endCursor
                   ) {
+                    pageInfo { hasNextPage endCursor }
                     nodes {
                       isCrossRepository
                       commits(last: 1) { nodes { commit { messageHeadline } } }
@@ -114,10 +118,11 @@ jobs:
             git push --force origin "${BRANCH}"
           fi
 
-          # A fork can have a branch with the same name
-          number="$(gh pr list --head "${BRANCH}" --state open \
-            --json number,isCrossRepository \
-            --jq 'map(select(.isCrossRepository | not))[0].number // empty')"
+          # The owner leaves out forks that have a branch with the same name
+          number="$(gh api --method GET "repos/${GITHUB_REPOSITORY}/pulls" \
+            --raw-field head="${GITHUB_REPOSITORY_OWNER}:${BRANCH}" \
+            --raw-field state=open \
+            --jq '.[0].number // empty')"
           if [[ -n "${number}" ]]; then
             gh pr edit "${number}" --title "${title}" --body "${body}"
           else
