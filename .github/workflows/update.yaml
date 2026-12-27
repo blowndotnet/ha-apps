@@ -1,0 +1,100 @@
+---
+name: Update apps
+
+# yamllint disable-line rule:truthy
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: update-apps
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update ${{ matrix.app }}
+    if: github.repository == 'blowndotnet/ha-apps'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - code-server
+          - code-server-edge
+    env:
+      APP: ${{ matrix.app }}
+      BRANCH: update/${{ matrix.app }}
+    steps:
+      - name: ⤵️ Check out code from GitHub
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: main
+      - name: 🏗 Install Python packages
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/venv"
+          "${RUNNER_TEMP}/venv/bin/pip" install --quiet --requirement scripts/requirements.txt
+      - name: 🚀 Write the newest version
+        id: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: '"${RUNNER_TEMP}/venv/bin/python" scripts/update_app.py "${APP}"'
+      # The folder doesn't exist until the app's first release
+      - name: ℹ️ Check for changes
+        id: changes
+        run: |
+          if [[ -d "${APP}" ]]; then
+            git add --all -- "${APP}"
+          fi
+          if git diff --cached --quiet; then
+            echo "Already up to date"
+          else
+            echo "changed=true" >> "${GITHUB_OUTPUT}"
+          fi
+      - name: 🚀 Run App Lint
+        if: steps.changes.outputs.changed == 'true'
+        uses: frenck/action-app-linter@479f4f053b96ed00a83ce2c7d8f858e22475aa98 # v2.21.3
+        with:
+          path: ./${{ matrix.app }}
+      # Each app has one pull request, which moves along to the newest version
+      - name: 🚀 Open or update the pull request
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.app.outputs.version }}
+        run: |
+          title="Update ${APP} to ${VERSION}"
+          body="Offers version ${VERSION} to Home Assistant. Its image is published for both architectures, and the app linter passed."
+
+          # A closed pull request means this version was turned down
+          closed="$(gh pr list --head "${BRANCH}" --state closed --limit 100 \
+            --json title,mergedAt --jq '.[] | select(.mergedAt == null) | .title')"
+          if grep --quiet --fixed-strings --line-regexp "${title}" <<< "${closed}"; then
+            echo "::notice::Skipped, as the pull request '${title}' was closed"
+            exit 0
+          fi
+
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "${BRANCH}"
+          git commit --quiet --message "${title}" --message "${body}"
+          # Don't push the same change again every hour
+          if ! git fetch --quiet --depth 1 origin "${BRANCH}" \
+            || ! git diff --quiet FETCH_HEAD HEAD; then
+            git push --force origin "${BRANCH}"
+          fi
+
+          number="$(gh pr list --head "${BRANCH}" --state open --json number --jq '.[0].number // empty')"
+          if [[ -n "${number}" ]]; then
+            gh pr edit "${number}" --title "${title}" --body "${body}"
+          else
+            gh pr create --base main --head "${BRANCH}" --title "${title}" --body "${body}"
+          fi
