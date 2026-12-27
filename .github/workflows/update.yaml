@@ -73,9 +73,11 @@ jobs:
           title="Update ${APP} to ${VERSION}"
           body="Offers version ${VERSION} to Home Assistant. Its image is published for both architectures, and the app linter passed."
 
-          # A closed pull request means this version was turned down
+          # A closed pull request means this version was turned down. The commit
+          # names the version, as the title could be behind on what was reviewed.
           closed="$(gh pr list --head "${BRANCH}" --state closed --limit 100 \
-            --json title,mergedAt --jq '.[] | select(.mergedAt == null) | .title')"
+            --json commits,mergedAt \
+            --jq '.[] | select(.mergedAt == null) | .commits[-1].messageHeadline')"
           if grep --quiet --fixed-strings --line-regexp "${title}" <<< "${closed}"; then
             echo "::notice::Skipped, as the pull request '${title}' was closed"
             exit 0

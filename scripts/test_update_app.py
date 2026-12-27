@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 import update_app
+from jinja2.exceptions import SecurityError
 
 SHA = "1234567" + "0" * 33
 CONFIG = b"---\nname: App\nversion: dev\nslug: code-server\nschema:\n  name: str\n"
@@ -77,6 +78,13 @@ class UpdateApp(unittest.TestCase):
             "- Fix @me ([#12](https://github.com/blowndotnet/app-code-server/pull/12))\n",
         )
         self.assertTrue(any("/v8.0.0/code-server/DOCS.md" in u for u in self.urls))
+
+    def test_template_cannot_run_code(self):
+        template = b"{{ ''.__class__.__mro__[1].__subclasses__() }}"
+        with mock.patch.dict(self.pages, {"/.README.j2": template}):
+            with self.assertRaises(SecurityError):
+                update_app.main("code-server")
+        self.assertFalse((self.root / "code-server").exists())
 
     def test_nothing_to_publish(self):
         for part in ("/releases/latest", "/manifests/"):

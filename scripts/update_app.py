@@ -17,6 +17,7 @@ import urllib.request
 from pathlib import Path
 
 import jinja2
+from jinja2.sandbox import ImmutableSandboxedEnvironment
 
 REPOSITORY = "blowndotnet/app-code-server"
 REPOSITORY_URL = f"https://github.com/{REPOSITORY}"
@@ -118,7 +119,9 @@ def app_config(config, channel, version):
 
 
 def render_readme(template, channel, version):
-    environment = jinja2.Environment(
+    # The template comes from another repository, so it must not be able to run
+    # code here, where the workflow has a token with write access
+    environment = ImmutableSandboxedEnvironment(
         keep_trailing_newline=True,
         trim_blocks=True,
         undefined=jinja2.StrictUndefined,
