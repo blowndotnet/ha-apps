@@ -35,8 +35,8 @@ features. Otherwise, install "Coder VS code-server" without "(edge)" in its
 name. It is a separate app, with its own user settings and extensions. Both open
 the same Home Assistant configuration, including its workspace settings.
 
-[maintenance-shield]: https://img.shields.io/maintenance/yes/2026.svg
+[maintenance-shield]: https://img.shields.io/badge/maintained-yes-brightgreen.svg
 [project-stage-shield]: https://img.shields.io/badge/project%20stage-production%20ready-brightgreen.svg
-[release-shield]: https://img.shields.io/badge/version-c9314b3-blue.svg
-[release]: https://github.com/blowndotnet/app-code-server/tree/c9314b3
+[release-shield]: https://img.shields.io/badge/version-b4b9fb6-blue.svg
+[release]: https://github.com/blowndotnet/app-code-server/tree/b4b9fb6
 [screenshot]: https://github.com/blowndotnet/app-code-server/raw/main/images/screenshot.png
