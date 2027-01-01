@@ -37,6 +37,6 @@ the same Home Assistant configuration, including its workspace settings.
 
 [maintenance-shield]: https://img.shields.io/badge/maintained-yes-brightgreen.svg
 [project-stage-shield]: https://img.shields.io/badge/project%20stage-production%20ready-brightgreen.svg
-[release-shield]: https://img.shields.io/badge/version-b4b9fb6-blue.svg
-[release]: https://github.com/blowndotnet/app-code-server/tree/b4b9fb6
+[release-shield]: https://img.shields.io/badge/version-cbc9e82-blue.svg
+[release]: https://github.com/blowndotnet/app-code-server/tree/cbc9e82
 [screenshot]: https://github.com/blowndotnet/app-code-server/raw/main/images/screenshot.png
