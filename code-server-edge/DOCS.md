@@ -102,6 +102,13 @@ return to the defaults as delivered by this app, do the following:
 1. Execute the following command in the terminal window: `reset-settings`.
 1. Done!
 
+## Light and dark theme
+
+By default, the app follows the light or dark mode of Home Assistant, or of your
+browser if Home Assistant leaves the choice to it. To always use the same theme,
+turn off `Window: Auto Detect Color Scheme` in the settings of the editor, and
+then pick a theme.
+
 ## The Home Assistant extension
 
 This app ships [HA Config][vscode-ha-config] (`blown.vscode-ha-config`), a

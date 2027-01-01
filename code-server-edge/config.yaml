@@ -1,6 +1,6 @@
 ---
 name: Coder VS code-server (edge)
-version: "2599671"
+version: "c9314b3"
 image: ghcr.io/blowndotnet/code-server
 slug: code-server-edge
 stage: experimental
