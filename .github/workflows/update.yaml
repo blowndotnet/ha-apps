@@ -21,16 +21,16 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
-      pull-requests: write
     strategy:
       fail-fast: false
+      # Both apps commit to main, so the second has to start from the first's commit
+      max-parallel: 1
       matrix:
         app:
           - code-server
           - code-server-edge
     env:
       APP: ${{ matrix.app }}
-      BRANCH: update/${{ matrix.app }}
     steps:
       - name: ⤵️ Check out code from GitHub
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,68 +63,16 @@ jobs:
         uses: frenck/action-app-linter@479f4f053b96ed00a83ce2c7d8f858e22475aa98 # v2.21.3
         with:
           path: ./${{ matrix.app }}
-      # Each app has one pull request, which moves along to the newest version
-      - name: 🚀 Open or update the pull request
+      # The change was approved in the app's own repository. If main moved in the
+      # meantime, the push is refused and the next run tries again.
+      - name: 🚀 Commit the update
         if: steps.changes.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.app.outputs.version }}
         run: |
-          title="Update ${APP} to ${VERSION}"
-          body="Offers version ${VERSION} to Home Assistant. Its image is published for both architectures, and the app linter passed."
-
-          # A closed pull request means this version was turned down. The commit
-          # names the version, as the title could be behind on what was reviewed.
-          # "gh pr list --json commits" asks for more than GitHub allows.
-          # shellcheck disable=SC2016
-          closed="$(gh api graphql --paginate \
-            --raw-field owner="${GITHUB_REPOSITORY_OWNER}" \
-            --raw-field repo="${GITHUB_REPOSITORY#*/}" \
-            --raw-field branch="${BRANCH}" \
-            --raw-field query='
-              query(
-                $owner: String!, $repo: String!, $branch: String!,
-                $endCursor: String
-              ) {
-                repository(owner: $owner, name: $repo) {
-                  pullRequests(
-                    headRefName: $branch, states: CLOSED, first: 100,
-                    after: $endCursor
-                  ) {
-                    pageInfo { hasNextPage endCursor }
-                    nodes {
-                      isCrossRepository
-                      commits(last: 1) { nodes { commit { messageHeadline } } }
-                    }
-                  }
-                }
-              }' \
-            --jq '.data.repository.pullRequests.nodes[]
-              | select(.isCrossRepository | not)
-              | .commits.nodes[].commit.messageHeadline')"
-          if grep --quiet --fixed-strings --line-regexp "${title}" <<< "${closed}"; then
-            echo "::notice::Skipped, as the pull request '${title}' was closed"
-            exit 0
-          fi
-
           gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch --create "${BRANCH}"
-          git commit --quiet --message "${title}" --message "${body}"
-          # Don't push the same change again every hour
-          if ! git fetch --quiet --depth 1 origin "${BRANCH}" \
-            || ! git diff --quiet FETCH_HEAD HEAD; then
-            git push --force origin "${BRANCH}"
-          fi
-
-          # The owner leaves out forks that have a branch with the same name
-          number="$(gh api --method GET "repos/${GITHUB_REPOSITORY}/pulls" \
-            --raw-field head="${GITHUB_REPOSITORY_OWNER}:${BRANCH}" \
-            --raw-field state=open \
-            --jq '.[0].number // empty')"
-          if [[ -n "${number}" ]]; then
-            gh pr edit "${number}" --title "${title}" --body "${body}"
-          else
-            gh pr create --base main --head "${BRANCH}" --title "${title}" --body "${body}"
-          fi
+          git commit --quiet --message "Update ${APP} to ${VERSION}"
+          git push origin HEAD:main

@@ -30,8 +30,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: pipx run --spec "$(grep "^yamllint==" scripts/requirements.txt)" yamllint --format github .
 
-  # The updater runs this linter itself, as GitHub doesn't start CI for a pull
-  # request that a workflow opened
+  # The updater runs this linter itself, as it commits without a pull request
   lint-apps:
     name: Lint Apps
     runs-on: ubuntu-latest

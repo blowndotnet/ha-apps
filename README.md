@@ -34,9 +34,12 @@ Documentation, source code and issues are in [its own repository][app].
 
 ## How updates get here
 
-The [Update apps][update] workflow looks for new versions every hour and opens a
-pull request for each app that has one. Merging it offers the update to users.
-To check sooner, run the workflow by hand.
+The [Update apps][update] workflow looks for new versions every hour, and GitHub
+can start it hours late. It commits each new version straight to `main`, which
+offers the update to users. To check sooner, run the workflow by hand.
+
+Nothing needs approval here, as that happens in the app's own repository. To
+withdraw a version, revert or fix it there and publish a new one.
 
 Don't edit the app folders here, as the next update would overwrite the change.
 `scripts/update_app.py` writes them from the app's own repository.
